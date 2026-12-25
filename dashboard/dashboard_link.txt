@@ -1,0 +1,10 @@
+Tableau Public Dashboard — Bank Customer Churn Analysis
+
+Live Dashboard URL:
+https://public.tableau.com/app/profile/yaseen.khan1095/viz/BankCustomerChurnAnalysis_17982211145820/Dashboard1
+
+Share Link:
+https://public.tableau.com/views/BankCustomerChurnAnalysis_17982211145820/Dashboard1?:language=en-GB&:sid=&:redirect=auth&:display_count=n&:origin=viz_share_link
+
+Screenshot:
+dashboard/dashboard_screenshot.png
