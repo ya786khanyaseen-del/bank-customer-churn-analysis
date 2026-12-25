@@ -1,0 +1,11 @@
+# Never commit raw data (keeps original CSV with surnames off GitHub)
+data/raw/
+
+# macOS system files
+.DS_Store
+
+# Local SQLite database and temporary files
+sql/*.db
+sql/*.db-journal
+sql/*.db-wal
+sql/*.db-shm
