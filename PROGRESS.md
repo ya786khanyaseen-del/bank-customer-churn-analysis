@@ -22,7 +22,7 @@
 | 7 | Visualise | Build one-page Tableau Public dashboard | ✅ Done | Published live dashboard & saved crisp `1366×795` PNG to `dashboard/dashboard_screenshot.png` + link in `dashboard/dashboard_link.txt`. |
 | 8 | Recommend | Write findings & recommendations report | ✅ Done | Saved verified report with 3 findings + 3 linked recommendations to `report/churn_report.md` (ready to paste into Google Docs). |
 | 9 | Publish | Final review, privacy check & `README.md` | ✅ Done | Verified all deliverables, confirmed zero surnames in publishable files, wrote `README.md`. |
-| 10 | Publish | Publish to GitHub | 🔄 In Progress | User approved publishing `bank-customer-churn-analysis`. Ready to upload 8 clean files via GitHub web (no `git`/CLT installed). |
+| 10 | Publish | Publish to GitHub | ✅ Done | Live public repo: https://github.com/ya786khanyaseen-del/bank-customer-churn-analysis (all 8 approved files verified; no `data/raw/` or `.db`). |
 
 ---
 

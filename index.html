@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bank Customer Churn Analysis — Yaseen Khan</title>
+  <meta name="description" content="End-to-end Bank Customer Churn Analysis of 10,000 customer records using Google Sheets, SQLite/MySQL, Tableau Public, and GitHub." />
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --text: #182230;
+      --muted: #5b6779;
+      --border: #e3e8f0;
+      --accent: #2c6296;
+      --accent-dark: #1d466d;
+      --accent-soft: #eaf2fa;
+      --warn-bg: #fff8eb;
+      --warn-border: #f0cf85;
+      --warn-text: #7a5200;
+      --ok-bg: #eef8f2;
+      --ok-text: #19613a;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(24, 34, 48, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1b3654 0%, #2c6296 100%);
+      color: #fff;
+      padding: 52px 0 44px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(28px, 4vw, 40px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0 0 24px;
+      max-width: 680px;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 17px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      text-decoration: none;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn-primary {
+      background: #ffffff;
+      color: var(--accent-dark);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    main { padding: 32px 0 56px; }
+
+    section { margin-bottom: 34px; }
+
+    h2 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      letter-spacing: -0.01em;
+    }
+
+    .section-note {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: -6px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .kpi-value.accent { color: var(--accent-dark); }
+
+    .kpi-sub {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .badge-ok {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ok-text);
+      background: var(--ok-bg);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-top: 10px;
+    }
+
+    .dashboard-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .chart-title {
+      margin: 0 0 4px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .chart-sub {
+      margin: 0 0 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .bar-row {
+      margin-bottom: 11px;
+    }
+
+    .bar-row:last-child { margin-bottom: 0; }
+
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+
+    .bar-label { font-weight: 600; }
+    .bar-stats { color: var(--muted); white-space: nowrap; }
+
+    .bar-track {
+      height: 14px;
+      background: #edf1f6;
+      border-radius: 7px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: #5b8fbe;
+      border-radius: 7px;
+    }
+
+    .bar-fill.high { background: #1f5487; }
+    .bar-fill.low { background: #96bcdb; }
+    .bar-fill.caution { background: #c07b1c; }
+
+    .callout {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 10px;
+      padding: 12px 15px;
+      font-size: 13px;
+      margin-top: 14px;
+    }
+
+    .findings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+
+    .num-pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .finding-card h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+
+    .finding-card p {
+      margin: 0 0 10px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .finding-card p:last-child { margin-bottom: 0; }
+
+    .finding-card strong { color: var(--text); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: #f9fbfd;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .table-wrap { overflow-x: auto; }
+
+    .tools-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .tool-chip {
+      font-size: 13px;
+      font-weight: 600;
+      background: #f0f4f9;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .links-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .file-link {
+      display: block;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      transition: border-color 0.12s ease, transform 0.12s ease;
+    }
+
+    .file-link:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .file-link span {
+      display: block;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--accent-dark);
+      margin-bottom: 3px;
+    }
+
+    .file-link small {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 24px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container">
+      <div class="eyebrow">Data Analytics Portfolio Project</div>
+      <h1>Bank Customer Churn Analysis</h1>
+      <p class="subtitle">
+        Analyzing 10,000 customer records to answer three questions: <strong>how many customers are leaving</strong>,
+        <strong>which groups are most likely to leave</strong>, and <strong>what the bank should do to keep them</strong>.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://public.tableau.com/app/profile/yaseen.khan1095/viz/BankCustomerChurnAnalysis_17982211145820/Dashboard1" target="_blank" rel="noopener">
+          Open Live Tableau Dashboard →
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/ya786khanyaseen-del/bank-customer-churn-analysis" target="_blank" rel="noopener">
+          View GitHub Repository
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/ya786khanyaseen-del/bank-customer-churn-analysis/blob/main/sql/churn_analysis.sql" target="_blank" rel="noopener">
+          SQL Queries (.sql)
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- KPI Cards -->
+    <section>
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="kpi-label">Total Customers</div>
+          <div class="kpi-value">10,000</div>
+          <div class="kpi-sub">Unique accounts across France, Germany &amp; Spain</div>
+          <span class="badge-ok">✓ Matched: Sheets · SQL · Tableau</span>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Churned Customers</div>
+          <div class="kpi-value accent">2,037</div>
+          <div class="kpi-sub">Retained: 7,963 customers (79.63%)</div>
+          <span class="badge-ok">✓ Matched: Sheets · SQL · Tableau</span>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Overall Churn Rate</div>
+          <div class="kpi-value accent">20.37%</div>
+          <div class="kpi-sub">Roughly 1 in 5 customers exited</div>
+          <span class="badge-ok">✓ Zero surnames published</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Dashboard Screenshot -->
+    <section>
+      <h2>One-Page Dashboard</h2>
+      <p class="section-note">
+        Built in Tableau Public from the cleaned 13-column CSV (customer surnames and row indices removed).
+        <a href="https://public.tableau.com/app/profile/yaseen.khan1095/viz/BankCustomerChurnAnalysis_17982211145820/Dashboard1" target="_blank" rel="noopener" style="color: var(--accent-dark); font-weight: 600;">Interact with the live version →</a>
+      </p>
+      <div class="card" style="padding: 12px;">
+        <a href="https://public.tableau.com/app/profile/yaseen.khan1095/viz/BankCustomerChurnAnalysis_17982211145820/Dashboard1" target="_blank" rel="noopener">
+          <img class="dashboard-img" src="dashboard/dashboard_screenshot.png" alt="Bank Customer Churn Analysis Dashboard showing 10,000 total customers, 2,037 churned, 20.37% churn rate, and churn by country, age group, number of products, and activity." />
+        </a>
+      </div>
+    </section>
+
+    <!-- Breakdown Charts -->
+    <section>
+      <h2>Churn Breakdown (Count + Rate)</h2>
+      <p class="section-note">Every segment displays both churn rate and total customer count (n) so small groups are never misleading.</p>
+      <div class="charts-grid">
+
+        <div class="card">
+          <h3 class="chart-title">By Country</h3>
+          <p class="chart-sub">Scale: 0% to 40%</p>
+          <div class="bar-row">
+            <div class="bar-meta"><span class="bar-label">Germany</span><span class="bar-stats">32.44% · 814 / 2,509</span></div>
+            <div class="bar-track"><div class="bar-fill high" style="width: 81.1%;"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-meta"><span class="bar-label">Spain</span><span class="bar-stats">16.67% · 413 / 2,477</span></div>
+            <div class="bar-track"><div class="bar-fill low" style="width: 41.7%;"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-meta"><span class="bar-label">France</span><span class="bar-stats">16.15% · 810 / 5,014</span></div>
+            <div class="bar-track"><div class="bar-fill low" style="width: 40.4%;"></div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="chart-title">By Active Status</h3>
+          <p class="chart-sub">Scale: 0% to 40%</p>
+          <div class="bar-row">
+            <div class="bar-meta"><span class="bar-label">Inactive</span><span class="bar-stats">26.85% · 1,302 / 4,849</span></div>
+            <div class="bar-track"><div class="bar-fill high" style="width: 67.1%;"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-meta"><span class="bar-label">Active</span><span class="bar-stats">14.27% · 735 / 5,151</span></div>
+            <div class="bar-track"><div class="bar-fill low" style="width: 35.7%;"></div></div>
+          </div>
+          <div class="callout" style="margin-top: 22px; background: var(--accent-soft); border-color: #c8ddf2; color: var(--accent-dark);">
+            <strong>Combined insight:</strong> Inactive customers in <strong>Germany</strong> show the highest large-group churn rate at <strong>41.08%</strong> (518 of 1,261).
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="chart-title">By Age Group</h3>
+          <p class="chart-sub">Scale: 0% to 60%</p>
+          <div class="bar-row">
+            <div class="bar-meta"><span class="bar-label">18–29</span><span class="bar-stats">7.56% · 124 / 1,641</span></div>
+            <div class="bar-track"><div class="bar-fill low" style="width: 12.6%;"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-meta"><span class="bar-label">30–39</span><span class="bar-stats">10.88% · 473 / 4,346</span></div>
+            <div class="bar-track"><div class="bar-fill low" style="width: 18.1%;"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-meta"><span class="bar-label">40–49</span><span class="bar-stats">30.79% · 806 / 2,618</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width: 51.3%;"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-meta"><span class="bar-label">50–59</span><span class="bar-stats">56.04% · 487 / 869</span></div>
+            <div class="bar-track"><div class="bar-fill high" style="width: 93.4%;"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-meta"><span class="bar-label">60+</span><span class="bar-stats">27.95% · 147 / 526</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width: 46.6%;"></div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="chart-title">By Number of Products</h3>
+          <p class="chart-sub">Scale: 0% to 100% · Caution on small groups</p>
+          <div class="bar-row">
+            <div class="bar-meta"><span class="bar-label">1 product</span><span class="bar-stats">27.71% · 1,409 / 5,084</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width: 27.7%;"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-meta"><span class="bar-label">2 products</span><span class="bar-stats">7.58% · 348 / 4,590</span></div>
+            <div class="bar-track"><div class="bar-fill low" style="width: 7.6%;"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-meta"><span class="bar-label">3 products*</span><span class="bar-stats">82.71% · 220 / 266</span></div>
+            <div class="bar-track"><div class="bar-fill caution" style="width: 82.7%;"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-meta"><span class="bar-label">4 products*</span><span class="bar-stats">100.00% · 60 / 60</span></div>
+            <div class="bar-track"><div class="bar-fill caution" style="width: 100%;"></div></div>
+          </div>
+          <div class="callout">
+            <strong>*Small-group caution:</strong> Only <strong>266</strong> customers hold 3 products and <strong>60</strong> hold 4 products. Interpret these high rates carefully alongside account reviews.
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Findings & Recommendations -->
+    <section>
+      <h2>3 Findings → 3 Linked Recommendations</h2>
+      <p class="section-note">
+        Important: These findings describe <strong>patterns and associations</strong>, not proof that any single factor <em>causes</em> churn.
+      </p>
+      <div class="findings-grid">
+        <div class="card finding-card">
+          <span class="num-pill">Finding &amp; Action 1</span>
+          <h3>Germany &amp; Inactive Customers</h3>
+          <p><strong>Finding:</strong> Germany churns at <strong>32.44%</strong> (vs. France 16.15%, Spain 16.67%), and inactive customers churn at <strong>26.85%</strong> (vs. 14.27% active). Inactive German accounts reach <strong>41.08%</strong> (518 of 1,261).</p>
+          <p><strong>Recommendation:</strong> Launch a 90-day re-engagement and 2-question feedback pilot in Germany first (inactive accounts), comparing active status and churn against a holdout group before scaling.</p>
+        </div>
+        <div class="card finding-card">
+          <span class="num-pill">Finding &amp; Action 2</span>
+          <h3>Ages 40–59 Carry Most Churn</h3>
+          <p><strong>Finding:</strong> Ages 40–59 represent <strong>34.87%</strong> of customers (3,487) but <strong>63.48%</strong> of all churned accounts (1,293 of 2,037), peaking at <strong>56.04%</strong> for ages 50–59 (n=869).</p>
+          <p><strong>Recommendation:</strong> Conduct interviews with 40–59 customers to check product fit, fees, and service needs, and pilot proactive annual account check-ins.</p>
+        </div>
+        <div class="card finding-card">
+          <span class="num-pill">Finding &amp; Action 3</span>
+          <h3>Product-Count Split &amp; Audit</h3>
+          <p><strong>Finding:</strong> 1-product accounts make up <strong>69.17%</strong> of all churn (1,409 of 2,037; 27.71% rate) vs. <strong>7.58%</strong> for 2-product accounts (n=4,590). Small groups at 3 (n=266) and 4 products (n=60) show 82.71% and 100.00% churn.</p>
+          <p><strong>Recommendation:</strong> Improve 1-product onboarding with relevant product pairing, and separately audit closed 3–4 product accounts before expanding cross-sell bundles.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Verification Table -->
+    <section>
+      <h2>Cross-Tool Verification &amp; Workflow</h2>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th>Google Sheets</th>
+                <th>SQL (SQLite &amp; MySQL)</th>
+                <th>Tableau Public</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Total Customers</strong></td>
+                <td>10,000</td>
+                <td>10,000</td>
+                <td>10,000</td>
+                <td>Exact Match</td>
+              </tr>
+              <tr>
+                <td><strong>Churned Customers</strong></td>
+                <td>2,037</td>
+                <td>2,037</td>
+                <td>2,037</td>
+                <td>Exact Match</td>
+              </tr>
+              <tr>
+                <td><strong>Overall Churn Rate</strong></td>
+                <td>20.37%</td>
+                <td>20.37%</td>
+                <td>20.37%</td>
+                <td>Exact Match</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tools-list">
+          <span class="tool-chip">Kaggle CSV</span>
+          <span class="tool-chip">Google Sheets</span>
+          <span class="tool-chip">SQLite</span>
+          <span class="tool-chip">MySQL Workbench 26.10</span>
+          <span class="tool-chip">Tableau Public</span>
+          <span class="tool-chip">GitHub Pages</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Explore Files -->
+    <section>
+      <h2>Explore Project Deliverables</h2>
+      <div class="links-grid">
+        <a class="file-link" href="https://github.com/ya786khanyaseen-del/bank-customer-churn-analysis/blob/main/data/cleaned/churn_cleaned.csv" target="_blank" rel="noopener">
+          <span>data/cleaned/churn_cleaned.csv</span>
+          <small>10,000 rows × 13 cols · zero surnames</small>
+        </a>
+        <a class="file-link" href="https://github.com/ya786khanyaseen-del/bank-customer-churn-analysis/blob/main/sql/churn_analysis.sql" target="_blank" rel="noopener">
+          <span>sql/churn_analysis.sql</span>
+          <small>Commented SQLite &amp; MySQL queries</small>
+        </a>
+        <a class="file-link" href="https://github.com/ya786khanyaseen-del/bank-customer-churn-analysis/blob/main/report/churn_report.md" target="_blank" rel="noopener">
+          <span>report/churn_report.md</span>
+          <small>Full findings, recommendations &amp; limits</small>
+        </a>
+        <a class="file-link" href="https://github.com/ya786khanyaseen-del/bank-customer-churn-analysis/blob/main/PROGRESS.md" target="_blank" rel="noopener">
+          <span>PROGRESS.md</span>
+          <small>Step-by-step build &amp; check log</small>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container">
+      <strong>Data Limits &amp; Privacy:</strong> Kaggle benchmark dataset (France, Germany, Spain). Customer surnames and row indices were removed before publishing, and the raw CSV is excluded via <code>.gitignore</code>. Snapshot data shows association, not causation; exit-survey text and timestamps are not included. <code>EstimatedSalary</code> min is 11.58 and 3,617 accounts have 0 balance (kept transparently).
+    </div>
+  </footer>
+
+</body>
+</html>
